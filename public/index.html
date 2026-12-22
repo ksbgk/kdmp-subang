@@ -46,6 +46,6 @@ function openProduct(key){const p=DATA.products.find(x=>String(x.id||x.kode||x.n
 function closeProduct(){$('productModal').classList.remove('show');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProduct();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-product-key]')){e.preventDefault();openProduct(e.target.dataset.productKey);}});
 async function load(){try{const r=await apiCall('getCatalogPublic',null,null);DATA=r||{products:[],categories:[],subcategories:[]};DATA.products=Array.isArray(DATA.products)?DATA.products:[];DATA.categories=Array.isArray(DATA.categories)?DATA.categories:[];renderCategoryCards();render();}catch(e){$('products').innerHTML='<div class="error">Gagal memuat katalog: '+esc(e.message||e)+'</div>';}}
-async function apiCall(method,arg,token){const res=await fetch('/api/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method,arg,token:token||''})});const data=await res.json();if(!res.ok||data.ok===false)throw new Error(data.error||'Permintaan gagal.');return data.result;}
+async function apiCall(method,arg,token){const res=await fetch('/api/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method,arg,token:token||''})});const data=await res.json();if(!res.ok||data.ok===false)throw new Error(data.error||'Permintaan gagal.');return data.result ?? data;}
 load();
 </script></body></html>
