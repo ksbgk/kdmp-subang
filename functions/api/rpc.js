@@ -1,26 +1,73 @@
+
 export async function onRequestPost({ request, env }) {
-  if (!env.GAS_WEBAPP_URL) return Response.json({ ok: false, error: "GAS_WEBAPP_URL belum diatur di Cloudflare Pages." }, { status: 500 });
-  let payload;
-  try { payload = await request.json(); }
-  catch { return Response.json({ ok: false, error: "Format permintaan tidak valid." }, { status: 400 }); }
-  try {
-    const upstream = await fetch(env.GAS_WEBAPP_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      redirect: "manual"
+  const json = (data, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      }
     });
-    // Apps Script ContentService commonly redirects its response to script.googleusercontent.com.
-    // Follow that response URL with GET; a blind 302-follow on POST can drop the JSON request body.
-    let finalResponse = upstream;
-    if (upstream.status >= 300 && upstream.status < 400) {
-      const location = upstream.headers.get("Location");
-      if (!location) throw new Error("Apps Script mengembalikan redirect tanpa alamat tujuan.");
-      finalResponse = await fetch(location, { method: "GET", redirect: "follow" });
+
+  if (!env.GAS_WEBAPP_URL) {
+    return json({ ok: false, error: "GAS_WEBAPP_URL belum diatur di Cloudflare Pages." }, 500);
+  }
+
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "Format permintaan tidak valid." }, 400);
+  }
+
+  const method = String(
+    payload.method || payload.action || payload.fn || "getCatalogPublic"
+  ).trim();
+
+  if (method !== "getCatalogPublic") {
+    return json({
+      ok: false,
+      error: "Metode API belum didukung: " + method
+    }, 400);
+  }
+
+  try {
+    const target = new URL(env.GAS_WEBAPP_URL);
+    target.searchParams.set("api", "getCatalogPublic");
+
+    const upstream = await fetch(target.toString(), {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      redirect: "follow"
+    });
+
+    const body = await upstream.text();
+
+    if (!upstream.ok) {
+      return json({
+        ok: false,
+        error: "Apps Script HTTP " + upstream.status,
+        detail: body.slice(0, 500)
+      }, 502);
     }
-    const body = await finalResponse.text();
-    return new Response(body, { status: finalResponse.ok ? 200 : finalResponse.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+
+    let parsed;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      return json({
+        ok: false,
+        error: "Respons Apps Script bukan JSON.",
+        detail: body.slice(0, 500)
+      }, 502);
+    }
+
+    return json(parsed);
   } catch (err) {
-    return Response.json({ ok: false, error: "Tidak dapat terhubung ke backend Apps Script: " + (err?.message || String(err)) }, { status: 502 });
+    return json({
+      ok: false,
+      error: "Tidak dapat terhubung ke Apps Script: " +
+        (err && err.message ? err.message : String(err))
+    }, 502);
   }
 }
