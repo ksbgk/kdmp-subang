@@ -59,6 +59,30 @@ $('products').innerHTML=items.map(productCard).join('');}
 function openProduct(key){const p=DATA.products.find(x=>String(x.id||x.kode||x.nama)===String(key));if(!p)return;$('modalPhoto').innerHTML=productPhoto(p,true);const pr=p.promo;$('modalInfo').innerHTML=`<div class="cat">${esc(p.kategoriUtama||p.kategori)}${p.subkategori?' · '+esc(p.subkategori):''}</div><h2>${esc(p.nama)}</h2>${subsidyLabel(p)}<div class="detail-price">${money(pr?pr.hargaPromo:p.harga)} <small style="font-size:12px;font-weight:400">/ ${esc(p.satuan||'')}</small></div>${pr?`<div class="old">Harga normal ${money(pr.hargaNormal)}</div><div class="kind">Promo sampai ${esc(pr.tanggalSelesai||'-')}</div>`:''}<p>${esc(p.keterangan||'Belum ada keterangan produk.')}</p><span class="tag ${Number(p.stok||0)<=0?'empty':''}">${Number(p.stok||0)<=0?'HABIS':'TERSEDIA'}</span>`;$('productModal').classList.add('show');}
 function closeProduct(){$('productModal').classList.remove('show');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProduct();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-product-key]')){e.preventDefault();openProduct(e.target.dataset.productKey);}});
-function load(){$('categoryCards').innerHTML='<div class="loading">Memuat kategori…</div>';$('products').innerHTML='<div class="loading">Memuat katalog produk…</div>';google.script.run.withSuccessHandler(r=>{DATA=r||{products:[],categories:[],subcategories:[]};DATA.products=Array.isArray(DATA.products)?DATA.products:[];DATA.categories=Array.isArray(DATA.categories)?DATA.categories:[];renderCategoryCards();render();}).withFailureHandler(e=>{const m=esc(e&&e.message||e||'Kesalahan tidak diketahui');$('categoryCards').innerHTML='<div class="error">Gagal memuat kategori: '+m+'</div>';$('products').innerHTML='<div class="error">Gagal memuat katalog produk: '+m+'</div>';}).getCatalogPublic();}
+async function load(){
+  $('categoryCards').innerHTML='<div class="loading">Memuat kategori…</div>';
+  $('products').innerHTML='<div class="loading">Memuat katalog produk…</div>';
+  try{
+    const response=await fetch('/api/rpc',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({method:'getCatalogPublic'}),
+      cache:'no-store'
+    });
+    const result=await response.json();
+    if(!response.ok || (result && result.ok===false)){
+      throw new Error(result && result.error ? result.error : 'HTTP '+response.status);
+    }
+    DATA=result||{products:[],categories:[],subcategories:[]};
+    DATA.products=Array.isArray(DATA.products)?DATA.products:[];
+    DATA.categories=Array.isArray(DATA.categories)?DATA.categories:[];
+    renderCategoryCards();
+    render();
+  }catch(e){
+    const m=esc(e&&e.message||e||'Kesalahan tidak diketahui');
+    $('categoryCards').innerHTML='<div class="error">Gagal memuat kategori: '+m+'</div>';
+    $('products').innerHTML='<div class="error">Gagal memuat katalog produk: '+m+'</div>';
+  }
+}
 load();
 </script></body></html>
