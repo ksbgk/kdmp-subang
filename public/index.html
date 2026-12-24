@@ -21,20 +21,20 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 
+
 function categoryIcon(name) {
   const n = String(name || '').trim().toLocaleLowerCase('id-ID');
 
   const images = {
-    'sembako & bahan pokok': '/category-01-sembako.webp',
-    'bumbu & bahan masakan': '/category-02-bumbu.webp',
-    'makanan & camilan': '/category-03-makanan.webp',
-    'minuman': '/category-04-minuman.webp',
-    'susu & kebutuhan bayi': '/category-05-susu-bayi.webp',
-    'perawatan diri & rumah tangga': '/category-06-perawatan.webp',
-    'pupuk': '/category-07-pupuk.webp',
-    'obat-obatan': '/category-08-obat-obatan.webp',
-    'obat-obatan': '/category-08-obat-obatan.webp',
-    'pertanian & gas': '/category-07-pupuk.webp'
+    'sembako & bahan pokok': '/01-sembako-bahan-pokok.png',
+    'minuman': '/02-minuman.png',
+    'bumbu & bahan masakan': '/03-bumbu-bahan-masakan.png',
+    'makanan & camilan': '/04-makanan-camilan.png',
+    'susu & kebutuhan bayi': '/05-susu-kebutuhan-bayi.png',
+    'obat-obatan': '/06-obat-obatan.png',
+    'pertanian & gas': '/07-pertanian-gas.png',
+    'pupuk': '/07-pertanian-gas.png',
+    'perawatan diri & rumah tangga': '/08-perawatan-diri-rumah-tangga.png'
   };
 
   const src = images[n];
@@ -43,10 +43,10 @@ function categoryIcon(name) {
     return '<span class="category-illustration">🛍️</span>';
   }
 
-  return `<img src="${src}" alt="${esc(name)}"
-    loading="lazy"
-    onerror="this.onerror=null;this.parentElement.innerHTML='<span class=\\'category-illustration\\'>🛍️</span>'">`;
+  return `<img src="${src}" alt="${esc(name)}" loading="lazy"
+    onerror="this.onerror=null;this.parentElement.innerHTML='🛍️'">`;
 }
+
 
 function subsidyLabel(p){const kind=String(p&&p.jenis||'').trim().toLocaleLowerCase('id-ID');return kind==='subsidi'?'<div class="kind">Subsidi</div>':'';}
 $('categoryCards').addEventListener('click',e=>{const card=e.target.closest('.category-card');if(card)setCategory(card.dataset.category);});
