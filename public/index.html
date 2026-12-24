@@ -6,47 +6,6 @@
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:165px}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.head{padding:12px;gap:12px;display:block}.brand{margin-bottom:10px}.search{max-width:none}.hero{padding:24px 20px;min-height:150px}.hero .cart{font-size:38px;margin:0}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-card{padding:12px;min-height:132px}.category-icon{height:72px;margin-bottom:7px}.category-name{font-size:13px}.section-head h2,.toolbar h2{font-size:19px}.nav{gap:7px}.nav button,.nav select{padding:10px 13px;font-size:12px}.nav select{flex:1;min-width:170px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:135px}.body{padding:10px}.name{font-size:13px}.price,.promo-price{font-size:16px}.subcat-products{grid-template-columns:1fr}.subcat-products .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.more-panel button{width:auto;min-height:0}.modal-card{grid-template-columns:1fr;max-width:430px}.modal-photo{min-height:230px;height:230px}.modal-info{padding:20px}.modal-info h2{font-size:20px}.hero p{font-size:12px}}
 
-/* KATEGORI: FULL 1 KOLOM */
-.category-grid {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  width: 100%;
-  gap: 14px;
-}
-
-.category-card {
-  display: block;
-  width: 100%;
-  padding: 0 !important;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #fff;
-}
-
-.category-icon {
-  display: block;
-  width: 100%;
-  margin: 0;
-}
-
-.category-icon img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: none !important;
-  object-fit: contain;
-}
-
-/* Tetap satu kolom di HP */
-@media (max-width: 650px) {
-  .category-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  .category-icon img {
-    max-height: none !important;
-  }
-}
 </style></head><body>
 <header><div class="head"><div class="brand">KDMP SUBANG<small>Kecamatan Subang Kabupaten Kuningan Jawa Barat</small></div><div class="search"><span>⌕</span><input id="search" type="search" placeholder="Cari beras, minyak, gula, LPG…" oninput="render()"></div></div></header>
 <main><section class="hero"><div><h1>Belanja Kebutuhan<br>Lebih Mudah</h1><p>Katalog produk Koperasi Desa Merah Putih Subang.<br>Lihat pilihan produk dan informasi ketersediaannya.</p></div><div class="cart">🛒</div></section>
